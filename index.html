@@ -2515,7 +2515,7 @@ async function callAPI(userText){
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({
-      model:'claude-sonnet-4-5',
+      model:'claude-sonnet-4-6',
       max_tokens:1200,
       system:buildSys(),
       messages:history
@@ -2553,7 +2553,7 @@ async function callScrape(url){
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
+        model: 'claude-sonnet-4-6',
         max_tokens: 800,
         system: 'You are a precise fintech research analyst. When given actual website content, analyze ONLY what is explicitly stated. Never contradict what the website says with prior assumptions.',
         messages: [{ role: 'user', content: prompt }]
@@ -2919,7 +2919,7 @@ async function fiCallAPI(userText){
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({
-      model:'claude-sonnet-4-5',
+      model:'claude-sonnet-4-6',
       max_tokens:1200,
       system:buildFiSys(),
       messages:fiHistory
@@ -2955,7 +2955,7 @@ async function fiCallScrape(url){
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
+        model: 'claude-sonnet-4-6',
         max_tokens: 800,
         system: 'You are a precise digital-banking research analyst. When given actual website content, analyze ONLY what is explicitly stated. Never contradict what the website says with prior assumptions.',
         messages: [{ role: 'user', content: prompt }]
