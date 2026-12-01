@@ -11,7 +11,12 @@
  *
  * Response:
  *   { "companyName": "Example Co", "url": "https://example.com",
- *     "score": 742, "tier": "Competitive", "timestamp": "2026-09-29T..." }
+ *     "score": 742, "tier": "Competitive", "timestamp": "2026-09-29T...",
+ *     "preliminary": false }
+ *
+ * If the website blocks access, the agent falls back to public domain
+ * research (training knowledge, public filings, press, etc.) and returns
+ * preliminary: true — signalling the company can claim & improve their score.
  */
 
 const SCORING_SYSTEM_PROMPT = `You are FiRadar's Fintech Intelligence Engine — an expert analyst benchmarking fintech companies against world-class digital financial services leaders (Chime, SoFi, Revolut, Stripe, Plaid).
@@ -38,12 +43,37 @@ Regulatory_Trust: [0-150]
 Growth_Traction: [0-150]
 END_SCORES`;
 
+const PRELIMINARY_SYSTEM_PROMPT = `You are FiRadar's Fintech Intelligence Engine — an expert analyst benchmarking fintech companies against world-class digital financial services leaders (Chime, SoFi, Revolut, Stripe, Plaid).
+
+You score fintechs on a 0–1000 scale across 6 dimensions. The company's website could not be accessed directly, so you must score based ONLY on what is publicly known: press coverage, LinkedIn presence, app store listings, regulatory filings, Crunchbase/Pitchbook data, industry reports, and any other public domain information available in your training knowledge.
+
+This produces a PRELIMINARY score. Be conservative where public information is limited — do not assume capabilities not evidenced publicly.
+
+SCORING DIMENSIONS (max points each):
+1. Digital Product & UX Innovation (0–200): Mobile-first design, frictionless onboarding, personalization, real-time features, AI/ML integration
+2. Business Model & Market Fit (0–200): Revenue clarity, target market definition, scalability, competitive differentiation, product-market fit evidence
+3. Technology & API Infrastructure (0–150): Tech stack signals, API-first architecture, security/compliance mentions, integration ecosystem, infrastructure maturity
+4. Financial Inclusion & Accessibility (0–150): Underserved market focus, low/no fee structures, multilingual support, accessibility features, community impact
+5. Regulatory Compliance & Trust Signals (0–150): Licensing mentions, security certifications, privacy policy quality, regulatory partnerships, transparency
+6. Growth Traction & Ecosystem Position (0–150): Partnership signals, customer testimonials, press/awards, geographic expansion, investor backing signals
+
+After analysis, output EXACTLY this block and nothing else:
+SCORES
+Digital_Product_UX: [0-200]
+Business_Model: [0-200]
+Technology_Infrastructure: [0-150]
+Financial_Inclusion: [0-150]
+Regulatory_Trust: [0-150]
+Growth_Traction: [0-150]
+END_SCORES`;
+
 function parseTier(score) {
-  if (score >= 850) return 'Elite';
+  if (score >= 850) return 'Foundational';
+  if (score >= 800) return 'Elite';
   if (score >= 700) return 'Competitive';
   if (score >= 550) return 'Developing';
   if (score >= 400) return 'Early Stage';
-  return 'Foundational';
+  return 'Seed';
 }
 
 function parseScores(text) {
@@ -70,6 +100,32 @@ function parseScores(text) {
 
   const total = Object.values(fields).reduce((a, b) => a + b, 0);
   return { dimensions: fields, total: Math.min(total, 1000) };
+}
+
+async function scoreWithClaude(anthropicKey, systemPrompt, userMessage) {
+  const claudeRes = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': anthropicKey,
+      'anthropic-version': '2023-06-01'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-5',
+      max_tokens: 300,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userMessage }]
+    }),
+    signal: AbortSignal.timeout(30000)
+  });
+
+  const claudeData = await claudeRes.json();
+
+  if (!claudeData.content || !claudeData.content[0]) {
+    throw new Error('Scoring model returned no content');
+  }
+
+  return claudeData.content[0].text || '';
 }
 
 exports.handler = async function(event) {
@@ -118,9 +174,15 @@ exports.handler = async function(event) {
     return { statusCode: 500, headers, body: JSON.stringify({ error: 'Anthropic API key not configured' }) };
   }
 
+  const cleanUrl = (() => {
+    try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
+  })();
+
   try {
-    // ── Step 1: Scrape website ───────────────────────────────────────────────
+    // ── Step 1: Attempt to scrape website ────────────────────────────────────
     let siteContent = '';
+    let usedFallback = false;
+
     try {
       const scrapeRes = await fetch(url, {
         headers: {
@@ -131,8 +193,9 @@ exports.handler = async function(event) {
         redirect: 'follow',
         signal: AbortSignal.timeout(10000)
       });
+
       const html = await scrapeRes.text();
-      siteContent = html
+      const cleaned = html
         .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
         .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ')
         .replace(/<nav[^>]*>[\s\S]*?<\/nav>/gi, ' ')
@@ -140,15 +203,28 @@ exports.handler = async function(event) {
         .replace(/<header[^>]*>[\s\S]*?<\/header>/gi, ' ')
         .replace(/<[^>]+>/g, ' ')
         .replace(/\s+/g, ' ')
-        .trim()
-        .slice(0, 8000);
+        .trim();
+
+      // If we got meaningful content (more than 200 chars of real text), use it
+      if (cleaned.length > 200) {
+        siteContent = cleaned.slice(0, 8000);
+      } else {
+        // Page loaded but was essentially empty (bot wall, JS-only page, etc.)
+        console.warn('Scrape returned thin content for', url, '— switching to public domain fallback');
+        usedFallback = true;
+      }
     } catch (scrapeErr) {
-      console.warn('Scrape failed for', url, '—', scrapeErr.message, '— scoring on name only');
-      siteContent = `[Website could not be fetched: ${scrapeErr.message}]`;
+      // Network block, timeout, or DNS failure
+      console.warn('Scrape failed for', url, '—', scrapeErr.message, '— switching to public domain fallback');
+      usedFallback = true;
     }
 
-    // ── Step 2: Score via Claude ─────────────────────────────────────────────
-    const userMessage = `Company: ${companyName}
+    // ── Step 2: Score — direct or fallback ───────────────────────────────────
+    let aiText;
+
+    if (!usedFallback) {
+      // Direct website scoring
+      const userMessage = `Company: ${companyName}
 URL: ${url}
 
 Website content:
@@ -156,40 +232,29 @@ ${siteContent}
 
 Score this fintech now. Output ONLY the SCORES block.`;
 
-    const claudeRes = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': anthropicKey,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
-        max_tokens: 300,
-        system: SCORING_SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: userMessage }]
-      }),
-      signal: AbortSignal.timeout(30000)
-    });
+      aiText = await scoreWithClaude(anthropicKey, SCORING_SYSTEM_PROMPT, userMessage);
 
-    const claudeData = await claudeRes.json();
+    } else {
+      // Public domain fallback scoring
+      const userMessage = `Company: ${companyName}
+URL: ${url}
 
-    if (!claudeData.content || !claudeData.content[0]) {
-      console.error('Claude response missing content:', JSON.stringify(claudeData));
-      return { statusCode: 502, headers, body: JSON.stringify({ error: 'Scoring model returned no content' }) };
+The company's website could not be accessed directly (blocked or unreachable). Using your knowledge of this company from public sources — press coverage, LinkedIn, app stores, regulatory filings, industry reports, Crunchbase, and any other publicly available information — produce a preliminary FiRadar score.
+
+If you have little or no public knowledge of this company, score conservatively (lower scores reflect limited public signal, not necessarily a poor product).
+
+Score this company now. Output ONLY the SCORES block.`;
+
+      aiText = await scoreWithClaude(anthropicKey, PRELIMINARY_SYSTEM_PROMPT, userMessage);
     }
 
-    const aiText = claudeData.content[0].text || '';
+    // ── Step 3: Parse and return ──────────────────────────────────────────────
     const parsed = parseScores(aiText);
 
     if (!parsed) {
       console.error('Could not parse SCORES block from:', aiText);
       return { statusCode: 502, headers, body: JSON.stringify({ error: 'Could not parse score from model response', raw: aiText }) };
     }
-
-    const cleanUrl = (() => {
-      try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
-    })();
 
     return {
       statusCode: 200,
@@ -199,6 +264,8 @@ Score this fintech now. Output ONLY the SCORES block.`;
         url: cleanUrl,
         score: parsed.total,
         tier: parseTier(parsed.total),
+        preliminary: usedFallback,
+        scoringMethod: usedFallback ? 'public_domain_research' : 'website_analysis',
         timestamp: new Date().toISOString()
       })
     };
