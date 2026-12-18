@@ -1,6 +1,14 @@
 [
   {
     "tag":   "Segment Radar",
+    "title": "Agent-Initiated Payments",
+    "href":  "/research/agent-payments-radar",
+    "desc":  "Ten providers scored on getting bank and credit union cards ready for purchases made by AI shopping agents, with a built-in readiness check.",
+    "meta":  ["🏦 Banks & Credit Unions", "📅 December 2026", "🏢 10 Providers"],
+    "cta":   "View Radar"
+  },
+  {
+    "tag":   "Segment Radar",
     "title": "Cybersecurity for FIs",
     "href":  "/research/fi-cybersecurity-scores",
     "desc":  "18 cybersecurity providers scored across endpoint, network, fraud, identity, and compliance — ranked for community banks and credit unions.",
