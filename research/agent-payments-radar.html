@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-Initiated Payments | FiRadar Segment Radar</title>
+<meta name="claude:search" content="FiRadar Segment Radar for Move 04 of the 2027 bank fintech brief: ten providers that can help banks and credit unions accept purchases made by AI shopping agents, scored on the FiRadar 0–1000 scale and plotted on an interactive target. Below the radar sit a deep dive on the liability gap and false declines and an eight-question readiness check. Dark navy dashboard with gold rings.">
+<meta name="description" content="FiRadar Segment Radar: who can help banks and credit unions get ready for agent-initiated payments in 2027. 10 providers scored on the FiRadar 0–1000 scale, plus a readiness check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A1724; --panel: #10243A; --panel-border: #24405A; --line: #2A4458;
+    --fg: #E7EEF3; --fg2: #C9D6E0; --muted: #A9BCCB; --dim: #8AA0B2;
+    --gold: #F2B33D; --teal: #7FD6C6; --coop: #3CC7B0; --infra: #6FA8FF; --bank: #FF8A6B;
+    --native: #4ADE80; --sel-bg: #18324D; --sel-border: #3C5F7E;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --sans: 'IBM Plex Sans', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: var(--teal); } a:hover { color: #B5EDE2; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 36px 48px; display: flex; flex-direction: column; gap: 24px; }
+  @media (max-width: 700px) { .wrap { padding: 24px 16px; } }
+
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: .18em; color: var(--gold); font-weight: 600; }
+  h1 { margin: 6px 0; font-size: clamp(28px, 4vw, 38px); font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
+  .sub { font-size: 16px; color: var(--muted); max-width: 900px; line-height: 1.5; }
+  .meta { font-family: var(--mono); font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .meta span { color: var(--fg); }
+  @media (max-width: 700px) { .meta { align-items: flex-start; } }
+
+  .card { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 900px) { .stats { grid-template-columns: 1fr; } }
+  .stat { padding: 16px 20px; display: flex; gap: 16px; align-items: center; }
+  .stat-num { font-family: var(--mono); font-size: 40px; font-weight: 600; color: var(--gold); line-height: 1; flex-shrink: 0; }
+  .stat-label { font-size: 12px; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+  .stat-note { font-size: 13px; line-height: 1.4; }
+
+  .main { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+  .radar { flex: 0 1 760px; min-width: 0; width: 100%; }
+  .radar svg { width: 100%; height: auto; display: block; }
+  .radar svg .dot { cursor: pointer; }
+  .radar svg .dot:focus { outline: none; }
+  .radar svg .dot:focus-visible .hit { stroke: #fff; stroke-width: 2; }
+  .side { flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+
+  .detail { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .detail-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .chips { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .chip-tier { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 4px; color: var(--bg); }
+  .chip-access { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; border: 1px solid; }
+  .d-wedge { font-size: 13px; font-weight: 600; }
+  .d-name { font-size: 26px; font-weight: 700; line-height: 1.15; margin-top: 6px; }
+  .d-reach { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .d-reach span { color: var(--fg); }
+  .d-score { font-family: var(--mono); font-size: 44px; font-weight: 600; line-height: 1; color: var(--gold); text-align: right; }
+  .d-score-label { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--muted); }
+  .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .bar > div { height: 8px; border-radius: 4px; }
+  .bar-ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--dim); margin-top: 6px; }
+  .d-text { display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45; }
+  .d-text b { font-weight: 600; }
+
+  .list { display: flex; flex-direction: column; gap: 4px; }
+  .row { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 3px 10px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--fg); cursor: pointer; text-align: left; width: 100%; }
+  .row:hover { background: #132B44; }
+  .row[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--sel-border); }
+  .row .sw { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .row .rk { font-family: var(--mono); font-size: 12px; color: var(--muted); width: 22px; }
+  .row .nm { font-size: 14px; font-weight: 500; flex-grow: 1; min-width: 0; }
+  .row .ac { font-size: 12px; width: 84px; }
+  .row .tr { font-size: 12px; color: var(--muted); width: 90px; }
+  .row .sc { font-family: var(--mono); font-size: 14px; font-weight: 600; width: 40px; text-align: right; }
+  @media (max-width: 560px) { .row .ac, .row .tr { display: none; } }
+  .legend { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  h2 { margin: 0; font-size: 22px; font-weight: 700; }
+  .dist-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .dist-head div { font-size: 14px; color: var(--muted); }
+  .dist { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+  @media (max-width: 1100px) { .dist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .dist { grid-template-columns: 1fr; } }
+  .dist .card { padding: 18px 20px; }
+  .dist h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+  .dist p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--fg2); }
+
+  footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; border-top: 1px solid var(--panel-border); padding-top: 16px; font-size: 12px; color: var(--dim); line-height: 1.6; }
+  footer .brand { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--gold); }
+  footer .right { text-align: right; }
+  @media (max-width: 700px) { footer .right { text-align: left; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div>
+      <div class="eyebrow">FIRADAR.FINANCE · SEGMENT RADAR · BANKS &amp; CREDIT UNIONS · MOVE 04</div>
+      <h1>Agent-Initiated Payments: Who Can Help Banks &amp; CUs in 2027</h1>
+      <div class="sub">Visa and Mastercard can now process purchases started by AI shopping agents. The rails are live, volume is tiny, and the rules for when an agent gets it wrong don't exist yet. We scored 10 providers on the FiRadar 0–1000 scale so you know who can get your cards ready, and who is still proving it.</div>
+    </div>
+    <div class="meta">
+      <div>Segment: <span>Banks &amp; Credit Unions</span></div>
+      <div>As of: <span>Dec 2026</span></div>
+      <div>Providers: <span>10 scored</span></div>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Market context">
+    <div class="card stat"><div class="stat-num">175+</div><div><div class="stat-label">ISSUERS TESTING</div><div class="stat-note">Issuers in 45 markets testing agent payments in Visa Agentic Ready (Visa, Nov 2026).</div></div></div>
+    <div class="card stat"><div class="stat-num">&lt;1%</div><div><div class="stat-label">OF BLACK FRIDAY ORDERS</div><div class="stat-note">Online purchases placed by AI agents on Nov 27. Infrastructure is ahead of demand.</div></div></div>
+    <div class="card stat"><div class="stat-num">0</div><div><div class="stat-label">RULES FOR AGENT ERRORS</div><div class="stat-note">No network chargeback rule or CFPB guidance yet covers an agent's mistake.</div></div></div>
+  </section>
+
+  <section class="main">
+    <div class="radar">
+      <svg id="radar" viewBox="0 0 760 760" role="group" aria-label="FiRadar provider radar. Closer to the center means a higher FiRadar Score.">
+        <circle cx="380" cy="380" r="360" fill="rgba(111,168,255,0.03)" stroke="#2A4458"/>
+        <circle cx="380" cy="380" r="324" fill="rgba(111,168,255,0.04)" stroke="#2E4C62"/>
+        <circle cx="380" cy="380" r="216" fill="rgba(60,199,176,0.07)" stroke="#35596E"/>
+        <circle cx="380" cy="380" r="108" fill="rgba(242,179,61,0.16)" stroke="#F2B33D" stroke-width="2"/>
+        <circle cx="380" cy="380" r="8" fill="#F2B33D"/>
+        <line x1="380" y1="20" x2="380" y2="740" stroke="#2A4458"/>
+        <line x1="20" y1="380" x2="740" y2="380" stroke="#2A4458"/>
+        <g font-family="'IBM Plex Mono', monospace" font-size="11" letter-spacing="1.5" aria-hidden="true">
+          <text x="386" y="290" fill="#F2B33D" font-weight="600">COMPETITIVE 750+</text>
+          <text x="386" y="182" fill="#7FD6C6">DEVELOPING 600–749</text>
+          <text x="386" y="74" fill="#A9BCCB">EARLY 450–599</text>
+          <text x="386" y="38" fill="#8AA0B2">SEED &lt;450</text>
+        </g>
+        <g font-family="'IBM Plex Sans', sans-serif" font-size="14" font-weight="600" aria-hidden="true">
+          <text x="0" y="14" fill="#F2B33D">Card Networks</text>
+          <text x="760" y="14" fill="#3CC7B0" text-anchor="end">Core &amp; Card Processing</text>
+          <text x="760" y="754" fill="#6FA8FF" text-anchor="end">Issuer Platforms</text>
+          <text x="0" y="754" fill="#FF8A6B">Agent Trust &amp; Identity</text>
+        </g>
+        <g id="dots"></g>
+      </svg>
+    </div>
+
+    <div class="side">
+      <div class="card detail" aria-live="polite">
+        <div class="detail-top">
+          <div style="min-width:0">
+            <div class="chips">
+              <span class="chip-tier" id="d-tier"></span>
+              <span class="chip-access" id="d-access"></span>
+              <span class="d-wedge" id="d-wedge"></span>
+            </div>
+            <div class="d-name" id="d-name"></div>
+            <div class="d-reach">FI reach: <span id="d-reach"></span> · <a id="d-site" target="_blank" rel="noopener noreferrer"></a></div>
+          </div>
+          <div style="flex-shrink:0">
+            <div class="d-score" id="d-score"></div>
+            <div class="d-score-label">FIRADAR SCORE</div>
+          </div>
+        </div>
+        <div>
+          <div class="bar"><div id="d-bar"></div></div>
+          <div class="bar-ticks"><span>0</span><span>450</span><span>600</span><span>750</span><span>1000</span></div>
+        </div>
+        <div class="d-text">
+          <div><b style="color:var(--gold)">Why it’s here · </b><span id="d-why"></span></div>
+          <div><b style="color:var(--teal)">2026 evidence · </b><span id="d-evidence"></span></div>
+          <div><b style="color:var(--bank)">Watch · </b><span id="d-watch"></span></div>
+        </div>
+      </div>
+
+      <div class="list" id="list"></div>
+
+      <div class="legend">Distance from center = FiRadar Score. Dot size = reach among banks and CUs (Large / Medium / Small). FI access: <span style="color:var(--native)">FI-Native</span> sells to banks and CUs directly · <span style="color:var(--gold)">FI Partner</span> works through sponsor banks or card programs · <span style="color:var(--muted)">Indirect</span> reaches FIs through networks or merchants. Click any dot or row for detail.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="dist-head">
+      <h2>Key distinctions for banks and credit unions</h2>
+      <div>Agent payments reach your customers in more than one way. Know which one you're preparing for.</div>
+    </div>
+    <div class="dist">
+      <div class="card"><h3 style="color:var(--gold)">Agentic tokens vs. shared passwords</h3><p>Network tokens tie an agent to the cardholder's limits, and the agent never sees the card number. Agents logging in with a customer's password are a separate problem: large banks are already blocking them.</p></div>
+      <div class="card"><h3 style="color:var(--bank)">Fraud vs. mistakes</h3><p>Stolen tokens follow existing fraud rules. An agent that buys the wrong thing is a dispute no network rule covers yet. Several large banks changed their terms to put that loss on the customer.</p></div>
+      <div class="card"><h3 style="color:var(--infra)">Credit first, debit later</h3><p>ChatGPT Wallet, the first major consumer agent wallet, launched Nov 13 with eligible U.S. credit cards only. Debit-heavy credit unions should ask their processor when debit agentic tokens arrive.</p></div>
+      <div class="card"><h3 style="color:var(--coop)">Your processor is your roadmap</h3><p>Most banks and CUs won't integrate with network agent programs directly. FIS, Fiserv and Jack Henry decide your timeline, and each is at a different stage.</p></div>
+    </div>
+  </section>
+
+  <style>
+    .deep { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    @media (max-width: 1000px) { .deep { grid-template-columns: 1fr; } }
+    .deep .card { padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+    .deep h3 { margin: 0; font-size: 17px; font-weight: 600; }
+    .deep p, .deep li { font-size: 14px; line-height: 1.55; color: var(--fg2); margin: 0; }
+    .deep ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .tl { display: flex; flex-direction: column; }
+    .ev { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+    .ev time { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--teal); padding-top: 2px; }
+    .ev.flag time { color: var(--bank); }
+    .ev p { font-size: 13.5px; }
+    .bk { display: flex; flex-direction: column; }
+    .bk div { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); align-items: baseline; }
+    .bk b { display: block; font-size: 14px; font-weight: 600; color: var(--fg); }
+    .bk span { font-size: 13px; color: var(--muted); }
+    .bk i { font-style: normal; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-align: right; }
+    @media (max-width: 520px) { .bk div { grid-template-columns: 1fr; } .bk i { text-align: left; } }
+    .view { font-size: 13px; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 12px; }
+  </style>
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <div class="dist-head">
+      <h2>The deep dive</h2>
+      <div>What changed in 2026, and the two gaps that matter for 2027.</div>
+    </div>
+    <div class="deep">
+      <div class="card">
+        <h3 style="color:var(--teal)">The rails went live in 2026</h3>
+        <div class="tl" id="timeline"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <h3 style="color:var(--bank)">Gap 1 · Who pays when an agent gets it wrong</h3>
+          <p>Reg E (debit) and Reg Z (credit) protect against <em>unauthorized</em> transactions. A transfer by someone the consumer gave access to is generally not unauthorized, and no court or CFPB guidance has applied that test to an AI agent yet.</p>
+          <div class="bk">
+            <div><div><b>Stolen or hijacked token</b><span>Existing token fraud rules apply.</span></div><i style="color:var(--native)">MOSTLY SETTLED</i></div>
+            <div><div><b>Prompt injection or fake agent</b><span>Probably unauthorized, but untested.</span></div><i style="color:var(--gold)">OPEN QUESTION</i></div>
+            <div><div><b>Agent did what it was told, badly</b><span>A dispute, not fraud. No rule says who absorbs it.</span></div><i style="color:var(--bank)">NO RULE YET</i></div>
+          </div>
+          <p>Wells Fargo's terms, effective Nov 24, make customers "solely responsible" for AI agents in their accounts. JPMorgan, Citi, Bank of America and PNC added similar terms or warnings. California's regulator is examining them, and former CFPB director Rohit Chopra has criticized them. Amex went the other way and covers mistaken purchases by registered agents.</p>
+          <p class="view">FiRadar view: with new chairs expected at Senate Banking and House Financial Services in January, terms like these are a plausible oversight topic in 2027. That is our inference, not a reported plan.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--infra)">Gap 2 · Fraud rules trained on humans</h3>
+          <p>An agent buying for a real customer looks like a bot: new device, no mouse movement, fast checkout, bursts of orders. Without agent signals, fraud engines decline it and the customer reaches for another card.</p>
+          <ul>
+            <li>Mastercard began U.S. testing of a score estimating whether a transaction was started by an AI agent on Sep 30.</li>
+            <li>OpenAI warns ChatGPT Wallet orders can still fail on store fraud filters.</li>
+            <li>For 2027: treat agentic tokens as their own segment, set rules per agent token, measure agent false declines separately, and let customers revoke agent permissions in your app.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .chk { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    @media (max-width: 1000px) { .chk { grid-template-columns: 1fr; } }
+    .items { display: flex; flex-direction: column; margin-top: 12px; }
+    .item { padding: 14px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+    .item p { margin: 0; font-size: 15px; font-weight: 500; }
+    .item small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opts label { position: relative; cursor: pointer; }
+    .opts input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .opts span { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1px solid var(--panel-border); border-radius: 6px; background: var(--panel); font-size: 13.5px; color: var(--fg2); }
+    .opts input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .opts input:checked + span { background: var(--sel-bg); border-color: var(--gold); color: var(--fg); font-weight: 600; }
+    .panel { position: sticky; top: 20px; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+    @media (max-width: 1000px) { .panel { position: static; } }
+    .panel ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.45; color: var(--fg2); }
+    .panel label.f { display: flex; flex-direction: column; gap: 6px; font-size: 12px; letter-spacing: .08em; font-weight: 600; color: var(--muted); }
+    .panel select, .panel input[type=text] { font: inherit; font-size: 16px; letter-spacing: 0; color: var(--fg); background: var(--bg); border: 1px solid var(--panel-border); border-radius: 6px; padding: 9px 11px; width: 100%; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btns button { font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 18px; border-radius: 6px; cursor: pointer; border: 1px solid var(--gold); }
+    .btns .p { background: var(--gold); color: var(--bg); }
+    .btns .g { background: transparent; color: var(--gold); }
+    #status { font-size: 13px; color: var(--muted); } #status.ok { color: var(--native); } #status.err { color: var(--bank); }
+    pre { margin: 0; max-height: 220px; overflow: auto; background: var(--bg); border: 1px solid var(--panel-border); border-radius: 6px; padding: 10px; font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; word-break: break-word; color: var(--fg2); }
+  </style>
+  <section id="check">
+    <div class="dist-head">
+      <h2>Readiness check: is your card program ready for agents?</h2>
+      <div>Eight questions. Your score and the questions to take to your processor update as you go.</div>
+    </div>
+    <div class="chk">
+      <div class="items" id="items"></div>
+      <aside class="card panel" aria-live="polite">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px">
+          <div><div class="d-score-label">YOUR READINESS</div><div style="font-size:13px;color:var(--muted);margin-top:6px;max-width:30ch" id="verdict">Answer the questions to see your readiness.</div></div>
+          <div class="d-score" id="score">0</div>
+        </div>
+        <div><div class="bar"><div id="fill" style="width:0;background:var(--gold)"></div></div><div class="bar-ticks"><span>0</span><span>450</span><span>600</span><span>750</span><span>1000</span></div></div>
+        <div><div class="d-score-label" style="margin-bottom:8px">TAKE THESE TO YOUR PROCESSOR</div><ol id="asks"></ol></div>
+        <label class="f">INSTITUTION TYPE
+          <select id="itype"><option value="">Select…</option><option>Community bank</option><option>Regional bank</option><option>Credit union</option><option>Other</option></select>
+        </label>
+        <label class="f">TOTAL ASSETS
+          <select id="iassets"><option value="">Select…</option><option>Under $500M</option><option>$500M–$1B</option><option>$1B–$5B</option><option>$5B–$50B</option><option>Over $50B</option></select>
+        </label>
+        <label class="f">CARD PROCESSOR (OPTIONAL)<input type="text" id="iproc" placeholder="e.g. FIS, Fiserv, Jack Henry"></label>
+        <div class="btns"><button class="p" id="submit" type="button">Submit to FiRadar</button><button class="g" id="copy" type="button">Copy answers</button></div>
+        <div id="status" role="status"></div>
+        <pre id="payload" hidden></pre>
+      </aside>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2 style="font-size:18px">Sources</h2>
+    <ol id="sources" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)"></ol>
+  </section>
+
+  <footer>
+    <div>
+      <div class="brand">FiRadar.Finance</div>
+      <div>Measuring fintech readiness and proof of execution so financial institutions can buy with confidence.</div>
+    </div>
+    <div class="right">FiRadar Scores on a 0–1000 scale · Segment: Banks &amp; Credit Unions · December 2026<br>Draft: illustrative scores from public information only. Not an endorsement of any provider. Not legal advice.</div>
+  </footer>
+</div>
+
+<script>
+{
+// ===== DATA: edit scores and text here =====
+const WEDGES = {
+  net:   { name: 'Card Networks',          color: '#F2B33D' },
+  proc:  { name: 'Core & Card Processing', color: '#3CC7B0' },
+  plat:  { name: 'Issuer Platforms',       color: '#6FA8FF' },
+  trust: { name: 'Agent Trust & Identity', color: '#FF8A6B' }
+};
+const ACCESS = {
+  native:   { name: 'FI-Native',  color: '#4ADE80' },
+  partner:  { name: 'FI Partner', color: '#F2B33D' },
+  indirect: { name: 'Indirect',   color: '#A9BCCB' }
+};
+// ang = position angle in degrees (0 = right, clockwise). Networks 180–270, Processing 270–360, Platforms 0–90, Trust 90–180.
+const PROVIDERS = [
+  { name: 'Mastercard Agent Pay', short: 'Mastercard', w: 'net', score: 860, ang: 200, reach: 'L', access: 'native', url: 'https://www.mastercard.com', site: 'mastercard.com',
+    why: 'Furthest along on issuer enablement. Agentic Tokens tie each agent to the cardholder’s limits, and Mastercard is building the trust signals issuers need to approve agent purchases.',
+    evidence: 'All U.S. cardholders enabled for Agent Pay in 2025 and all European issuers by June 2026. U.S. testing of an agent-probability score began Sep 30, with Cloudflare and Skyfire. A ChatGPT Wallet launch partner.',
+    watch: 'Network enablement is not issuer readiness: your processor still has to switch it on. No binding dispute rule yet for agent mistakes, and no public volume data.' },
+  { name: 'Visa Intelligent Commerce', short: 'Visa', w: 'net', score: 845, ang: 255, reach: 'L', access: 'native', url: 'https://usa.visa.com', site: 'visa.com',
+    why: 'The broadest issuer testing program, plus the agent authentication standard (Trusted Agent Protocol) that merchants and processors are adopting.',
+    evidence: '175+ issuers in 45 markets testing in Agentic Ready. Opened to 140+ merchants and processors Nov 17. Agent Scoring and an Agentic Registry announced in June. A ChatGPT Wallet launch partner.',
+    watch: 'Testing is not production. Disputes for agent errors are not yet addressed in published rules. Ask whether your program is enrolled.' },
+  { name: 'FIS', short: 'FIS', w: 'proc', score: 790, ang: 320, reach: 'L', access: 'native', url: 'https://www.fisglobal.com', site: 'fisglobal.com',
+    why: 'The first core and card processor with a packaged agentic commerce offering for issuing banks, built with both Visa and Mastercard.',
+    evidence: 'Launched Jan 12, 2026, expected for all FIS issuing clients by end of Q1 2026, using know-your-agent data. Added issuer scale by acquiring Global Payments’ Issuer Solutions business.',
+    watch: 'No public count of issuers live on the offering. Confirm it covers debit and your card brands before planning around it.' },
+  { name: 'Lithic', short: 'Lithic', w: 'plat', score: 720, ang: 25, reach: 'S', access: 'partner', url: 'https://www.lithic.com', site: 'lithic.com',
+    why: 'Issuer processor with a purpose-built control layer for issuing, authorizing and disputing agent payments, the dispute piece most others leave open.',
+    evidence: 'Launched Lithic Strata Dec 8, 2026 as a Visa Agent Enabler, issuing single-use agent credentials through Visa Intelligent Commerce without a direct Visa integration.',
+    watch: 'Private beta, Visa programs only, and aimed at fintech card programs. Relevant to banks mainly through sponsor or program relationships.' },
+  { name: 'Cloudflare', short: 'Cloudflare', w: 'trust', score: 700, ang: 145, reach: 'S', access: 'indirect', url: 'https://www.cloudflare.com', site: 'cloudflare.com',
+    why: 'Its Web Bot Auth standard is the agent authentication layer under both Visa’s Trusted Agent Protocol and Mastercard Agent Pay, separating trusted agents from bad bots.',
+    evidence: 'Co-developed Trusted Agent Protocol with Visa. Working with Mastercard and Amex on Web Bot Auth, and with Mastercard on the agent intelligence layer announced Sep 30.',
+    watch: 'Sits on the merchant and web side. Banks benefit through network signals rather than buying from Cloudflare directly.' },
+  { name: 'Fiserv', short: 'Fiserv', w: 'proc', score: 690, ang: 340, reach: 'L', access: 'native', url: 'https://www.fiserv.com', site: 'fiserv.com',
+    why: 'Largest footprint across bank and CU cores and issuer processing, with a governed platform for running AI agents across all of it.',
+    evidence: 'agentOS launched May 14, 2026 with OpenAI, spanning core, payments, issuer processing and servicing, with wide availability from Aug 2026. Early feedback partner on Web Bot Auth and a Visa Agentic Ready acceptance participant.',
+    watch: 'agentOS targets bank operations. Issuer-side agentic token support for your cards is not publicly detailed: ask for the roadmap.' },
+  { name: 'American Express', short: 'Amex', w: 'net', score: 620, ang: 222, reach: 'S', access: 'indirect', url: 'https://www.americanexpress.com', site: 'americanexpress.com',
+    why: 'The consumer-protection benchmark. The only network that has publicly committed to cover mistaken purchases by registered agents.',
+    evidence: 'Agent Purchase Protection announced April 2026, alongside an agentic commerce developer kit. A ChatGPT Wallet launch partner. Uses Web Bot Auth for agent verification.',
+    watch: 'Mostly its own issuer, so a benchmark and competitor for your cardholders rather than a vendor. Its protection policy raises the bar your terms will be compared to.' },
+  { name: 'Marqeta', short: 'Marqeta', w: 'plat', score: 610, ang: 65, reach: 'M', access: 'partner', url: 'https://www.marqeta.com', site: 'marqeta.com',
+    why: 'Modern issuer processor that lets AI agents work directly with card programs: issuing, transaction review and disputes.',
+    evidence: 'MCP Server connects AI agents to Marqeta issuing and dispute workflows, with safety controls for agent card issuance. Its CEO called 2026 a year of experimentation.',
+    watch: 'No public network agentic-token integration found as of December. Strongest for fintech programs; bank and CU access is mainly through partners.' },
+  { name: 'Skyfire', short: 'Skyfire', w: 'trust', score: 590, ang: 112, reach: 'S', access: 'indirect', url: 'https://skyfire.xyz', site: 'skyfire.xyz',
+    why: 'Know Your Agent (KYA) specialist: identity and verification for AI agents, the agent equivalent of KYC.',
+    evidence: 'Working with Mastercard on agent recognition for FIs and merchants (Sep 2026). An early Visa Intelligent Commerce pilot partner running end-to-end purchases.',
+    watch: 'Young company with scale unproven. Reaches banks through the networks today, not as a direct vendor.' },
+  { name: 'Jack Henry', short: 'Jack Henry', w: 'proc', score: 540, ang: 285, reach: 'L', access: 'native', url: 'https://www.jackhenry.com', site: 'jackhenry.com',
+    why: 'Core provider to about 7,400 community banks and CUs, so its roadmap decides agent readiness for a large share of smaller institutions.',
+    evidence: 'Extended its Google Cloud work in June 2026 into an agentic AI security platform covering thousands of community institutions.',
+    watch: 'No public agentic payments or agentic token roadmap found as of December 2026. Jack Henry clients should ask directly.' }
+];
+function tierOf(s) {
+  if (s >= 750) return { name: 'Competitive', color: '#F2B33D' };
+  if (s >= 600) return { name: 'Developing',  color: '#7FD6C6' };
+  if (s >= 450) return { name: 'Early',       color: '#A9BCCB' };
+  return { name: 'Seed', color: '#6B8296' };
+}
+// ===== END DATA =====
+
+const REACH = { L: { name: 'Large', r: 15 }, M: { name: 'Medium', r: 12 }, S: { name: 'Small', r: 10 } };
+const C = 380, R = 360, NS = 'http://www.w3.org/2000/svg';
+const distOf = s => (900 - Math.min(Math.max(s, 400), 900)) / 500 * R;
+
+PROVIDERS.sort((a, b) => b.score - a.score);
+const dotsG = document.getElementById('dots');
+const listEl = document.getElementById('list');
+const dotEls = [], rowEls = [], labelEls = [];
+function el(tag, attrs, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+
+PROVIDERS.forEach((p, i) => {
+  const d = distOf(p.score), rad = p.ang * Math.PI / 180;
+  const x = C + d * Math.cos(rad), y = C + d * Math.sin(rad);
+  const r = REACH[p.reach].r, color = WEDGES[p.w].color, right = x >= C, tier = tierOf(p.score);
+  const g = el('g', { class: 'dot', tabindex: '0', role: 'button', 'aria-label': `${i + 1}. ${p.name}, FiRadar score ${p.score}, ${tier.name}` }, dotsG);
+  el('circle', { class: 'hit', cx: x, cy: y, r: 22, fill: 'transparent' }, g);
+  const ring = el('circle', { cx: x, cy: y, r: r + 4, fill: 'none', stroke: 'transparent', 'stroke-width': 2 }, g);
+  el('circle', { cx: x, cy: y, r: r, fill: color, stroke: '#0A1724', 'stroke-width': 2 }, g);
+  const num = el('text', { x: x, y: y + 4, 'text-anchor': 'middle', 'font-family': "'IBM Plex Mono', monospace", 'font-size': 12, 'font-weight': 600, fill: '#0A1724' }, g);
+  num.textContent = i + 1;
+  const label = el('text', { x: right ? x + r + 8 : x - r - 8, y: y + 4, 'text-anchor': right ? 'start' : 'end', 'font-family': "'IBM Plex Sans', sans-serif", 'font-size': 12, 'font-weight': 500, fill: '#C9D6E0' }, g);
+  label.textContent = p.short;
+  g.addEventListener('click', () => select(i));
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i); } });
+  dotEls.push(ring); labelEls.push(label);
+  const acc = ACCESS[p.access];
+  const row = document.createElement('button');
+  row.className = 'row'; row.type = 'button'; row.setAttribute('aria-pressed', 'false');
+  row.innerHTML = `<span class="sw" style="background:${color}"></span><span class="rk">${i + 1}</span><span class="nm"></span><span class="ac" style="color:${acc.color}">${acc.name}</span><span class="tr">${tier.name}</span><span class="sc">${p.score}</span>`;
+  row.querySelector('.nm').textContent = p.name;
+  row.addEventListener('click', () => select(i));
+  listEl.appendChild(row); rowEls.push(row);
+});
+
+function select(i) {
+  const p = PROVIDERS[i], tier = tierOf(p.score), acc = ACCESS[p.access], wd = WEDGES[p.w];
+  dotEls.forEach((n, k) => n.setAttribute('stroke', k === i ? '#FFFFFF' : 'transparent'));
+  labelEls.forEach((n, k) => n.setAttribute('fill', k === i ? '#FFFFFF' : '#C9D6E0'));
+  rowEls.forEach((n, k) => n.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+  const t = document.getElementById('d-tier'); t.textContent = tier.name.toUpperCase(); t.style.background = tier.color;
+  const a = document.getElementById('d-access'); a.textContent = acc.name; a.style.color = acc.color; a.style.borderColor = acc.color;
+  const w = document.getElementById('d-wedge'); w.textContent = wd.name; w.style.color = wd.color;
+  document.getElementById('d-name').textContent = p.name;
+  document.getElementById('d-reach').textContent = REACH[p.reach].name;
+  const s = document.getElementById('d-site'); s.textContent = p.site; s.href = p.url;
+  document.getElementById('d-score').textContent = p.score;
+  const b = document.getElementById('d-bar'); b.style.width = (p.score / 10) + '%'; b.style.background = tier.color;
+  document.getElementById('d-why').textContent = p.why;
+  document.getElementById('d-evidence').textContent = p.evidence;
+  document.getElementById('d-watch').textContent = p.watch;
+}
+select(0);
+
+// ===== Deep dive =====
+const EVENTS = [
+  ['2025', 'Mastercard enables all U.S. cardholders for Agent Pay at the network level.', 0],
+  ['Jan 12', 'FIS launches an agentic commerce offering for issuers with Visa and Mastercard.', 0],
+  ['Apr', 'American Express announces Agent Purchase Protection for mistaken agent purchases.', 0],
+  ['May', 'Fiserv launches agentOS; FIS and Jack Henry announce agentic platforms with AI partners.', 0],
+  ['Jun 2', 'Mastercard says all its European issuers are enabled for Agent Pay.', 0],
+  ['Sep 30', 'Mastercard starts U.S. testing of a score that flags agent-initiated transactions.', 0],
+  ['Oct 22', 'Axios reports unvetted AI agents inside customer accounts at large banks; several start blocking.', 1],
+  ['Nov 13', 'OpenAI launches ChatGPT Wallet with Amex, Chase, Mastercard and Visa (credit cards only).', 0],
+  ['Nov 17', 'Visa opens Agentic Ready to merchants and processors; 175+ issuers already testing.', 0],
+  ['Nov 24', 'Wells Fargo terms make customers solely responsible for their AI agents; other large banks follow.', 1],
+  ['Nov 27', 'Black Friday: agents place well under 1% of U.S. online purchases.', 0],
+  ['Dec 8', 'Lithic launches Strata for issuing, authorizing and disputing agent payments.', 0],
+  ['Dec', 'California’s regulator reviews bank AI-agent terms. No CFPB guidance yet.', 1]
+];
+document.getElementById('timeline').innerHTML = EVENTS.map(([t, x, f]) => `<div class="ev${f ? ' flag' : ''}"><time>${t}</time><p>${x}</p></div>`).join('');
+
+// ===== Readiness check =====
+const ENDPOINT = ''; // FiRadar web team: set to the same collection endpoint as the 2027 brief
+const BRIEF = 'firadar-move04-agent-payments-v2';
+const QS = [
+  { id: 'token', q: 'Your processor supports issuing Visa or Mastercard agentic tokens on your cards', h: 'Visa Intelligent Commerce or Mastercard Agent Pay', ask: 'When will you support Visa Intelligent Commerce and Mastercard Agent Pay agentic tokens on our credit and debit cards?' },
+  { id: 'pilot', q: 'You are enrolled in, or have tested through, Visa Agentic Ready or a Mastercard agent pilot', h: 'Live cards, real merchants', ask: 'Can we join Visa Agentic Ready or a Mastercard agent pilot through you, and what would it take?' },
+  { id: 'signals', q: 'Your fraud engine can see agent signals and treat agent transactions as their own segment', h: 'For example, Mastercard’s agent probability score or token-level identifiers', ask: 'Do our fraud models receive agent identity signals and the Mastercard agent score, and can we set rules per agent token?' },
+  { id: 'declines', q: 'You can measure false declines on agent-initiated transactions separately', h: 'A baseline before volume grows', ask: 'Can you report approval and decline rates for agent-initiated transactions separately from other card-not-present activity?' },
+  { id: 'controls', q: 'Customers can see, limit and revoke agent permissions in your app', h: 'Spend limits, merchant limits, one-tap revoke', ask: 'What cardholder controls for agentic tokens can we offer in our mobile app, and when?' },
+  { id: 'disputes', q: 'You have a written dispute process for “my agent got it wrong” claims', h: 'Separate from fraud claims, with the evidence you’ll ask for', ask: 'How will dispute data flag agent-initiated transactions, and what evidence (mandate, approval record) will we receive?' },
+  { id: 'terms', q: 'Legal has reviewed your account terms and disclosures for AI agent use', h: 'Including how you’d respond if regulators question big-bank-style terms', ask: null },
+  { id: 'login', q: 'You can detect and manage agents logging in with customer credentials', h: 'Approved data connections, bot detection, a policy on blocking', ask: 'Can our online banking platform tell AI agents from customers at login, and do you offer approved agent connections?' }
+];
+const OPTS = [['yes', 'Yes', 1], ['partial', 'In progress', .5], ['no', 'No', 0], ['unknown', 'Don’t know', 0]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+$('items').innerHTML = QS.map((q, i) => `<div class="item"><p>${i + 1}. ${q.q}<small>${q.h}</small></p><div class="opts" role="radiogroup" aria-label="${esc(q.q)}">${OPTS.map(([v, l]) => `<label><input type="radio" name="q-${q.id}" id="q-${q.id}-${v}" value="${v}"><span>${l}</span></label>`).join('')}</div></div>`).join('');
+
+function collect() {
+  return { brief: BRIEF, submittedAt: new Date().toISOString(),
+    institution: { type: $('itype').value, assets: $('iassets').value, processor: $('iproc').value.trim() },
+    answers: QS.map(q => { const s = document.querySelector(`input[name="q-${q.id}"]:checked`); return { id: q.id, question: q.q, answer: s ? s.value : null }; }) };
+}
+function update() {
+  const d = collect();
+  const pts = d.answers.reduce((a, x) => a + ((OPTS.find(o => o[0] === x.answer) || [0, 0, 0])[2]), 0);
+  const n = d.answers.filter(x => x.answer).length;
+  const sc = Math.round(pts / QS.length * 1000), tier = tierOf(sc);
+  $('score').textContent = sc;
+  $('fill').style.width = (sc / 10) + '%'; $('fill').style.background = tier.color;
+  $('verdict').textContent = !n ? 'Answer the questions to see your readiness.'
+    : n < QS.length ? `${n} of ${QS.length} answered. Unanswered questions count as not ready.`
+    : `${tier.name}. ` + (sc >= 750 ? 'Focus on disputes and terms before volume grows.' : sc >= 600 ? 'The network path is likely open; fraud rules and disputes need work.' : 'Start with your processor’s agentic token roadmap and your fraud rules.');
+  const asks = QS.filter((q, i) => q.ask && ['no', 'unknown'].includes(d.answers[i].answer)).map(q => `<li>${q.ask}</li>`);
+  const ti = QS.findIndex(q => q.id === 'terms');
+  if (['no', 'unknown'].includes(d.answers[ti].answer)) asks.push('<li>For counsel, not your processor: review account terms and disclosures for AI agent use.</li>');
+  $('asks').innerHTML = asks.length ? asks.join('') : '<li style="list-style:none;margin-left:-18px;color:var(--dim)">Questions appear for anything marked “No” or “Don’t know.”</li>';
+  try { localStorage.setItem(BRIEF, JSON.stringify(d)); } catch (e) {}
+}
+try {
+  const s = JSON.parse(localStorage.getItem(BRIEF) || 'null');
+  if (s) { $('itype').value = s.institution?.type || ''; $('iassets').value = s.institution?.assets || ''; $('iproc').value = s.institution?.processor || '';
+    (s.answers || []).forEach(a => { if (a.answer) { const e = $(`q-${a.id}-${a.answer}`); if (e) e.checked = true; } }); }
+} catch (e) {}
+function status(m, k) { const s = $('status'); s.textContent = m; s.className = k || ''; }
+function show() { const p = $('payload'); p.textContent = JSON.stringify(collect(), null, 2); p.hidden = false; return p; }
+$('copy').addEventListener('click', () => {
+  const p = show(), fb = () => { const r = document.createRange(); r.selectNodeContents(p); const g = getSelection(); g.removeAllRanges(); g.addRange(r); status('Answers selected. Press Ctrl+C or Cmd+C to copy.'); };
+  try { navigator.clipboard.writeText(p.textContent).then(() => status('Answers copied.', 'ok'), fb); } catch (e) { fb(); }
+});
+$('submit').addEventListener('click', async () => {
+  const d = collect(), miss = [];
+  if (!d.institution.type) miss.push('institution type');
+  if (!d.institution.assets) miss.push('total assets');
+  const u = d.answers.filter(a => !a.answer).length; if (u) miss.push(`${u} question${u > 1 ? 's' : ''}`);
+  if (miss.length) { status('Please complete: ' + miss.join(', ') + '.', 'err'); return; }
+  if (!ENDPOINT) { show(); status('This preview doesn’t send answers. Copy them below, or submit from the FiRadar.Finance version.'); return; }
+  const b = $('submit'); b.disabled = true; status('Submitting…');
+  try { const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw 0;
+    status('Submitted. Thank you. FiRadar will share peer results once responses are in.', 'ok'); }
+  catch (e) { b.disabled = false; show(); status('Submission didn’t go through. Try again, or copy your answers below.', 'err'); }
+});
+document.addEventListener('change', update);
+document.addEventListener('input', update);
+update();
+
+const SOURCES = [
+  ['Visa: Agentic Ready expands to the acceptance ecosystem (Nov 2026)', 'https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22986.html'],
+  ['Visa: AI, stablecoin and token innovations at Visa Payments Forum (Jun 2026)', 'https://usa.visa.com/about-visa/newsroom/press-releases.releaseid.22491.html'],
+  ['Mastercard: New trust and intelligence services for Agent Pay (Sep 2026)', 'https://www.mastercard.com/us/en/news-and-trends/press/2026/september/new-trust-and-intelligence-services.html'],
+  ['C9 Group: Agentic payments status, Nov 2026 (Mastercard 10-K)', 'https://c9group.dev/en/articles/agentic-payments-visa-mastercard-stripe-ai-agents'],
+  ['Merces: Mastercard Agent Pay rollout timeline', 'https://atlas.merces.ai/p/mastercard-agent-pay/'],
+  ['FIS: Agentic commerce offering for issuers (Jan 2026)', 'https://www.investor.fisglobal.com/node/39196/pdf'],
+  ['CCG Catalyst: AI agents and connectors for banks and credit unions', 'https://www.ccgcatalyst.com/thought-leadership/research-snapshot/sector-spotlight-ai-agents-and-connectors-for-banks-and-credit-unions/'],
+  ['The Paypers: Lithic launches Strata with Visa Intelligent Commerce (Dec 2026)', 'https://thepaypers.com/payments/news/lithic-launches-agentic-payments-layer-using-visa-intelligent-commerce'],
+  ['Marqeta: MCP Server for agentic payments', 'https://www.marqeta.com/platform/mcp-server'],
+  ['Cloudflare: Securing agentic commerce with Visa and Mastercard', 'https://blog.cloudflare.com/secure-agentic-commerce/'],
+  ['The Financial Brand: Amex and agent purchase errors', 'https://thefinancialbrand.com/news/payments-trends/when-ai-agents-make-incorrect-purchases-whos-responsible-197147'],
+  ['OpenAI: Introducing ChatGPT Wallet', 'https://openai.com/index/introducing-chatgpt-wallet/'],
+  ['Technology.org: ChatGPT Wallet eligibility and fraud filters', 'https://www.technology.org/2026/11/16/openai-chatgpt-wallet-ai-agents-purchases-tokenized-cards/'],
+  ['Axios: Unvetted AI agents are accessing U.S. bank accounts', 'https://axios.com/2026/10/22/ai-agents-banks-unauthorized-accounts-access'],
+  ['Reuters via Carrier Management: Banks face pushback on AI agent liability', 'https://www.carriermanagement.com/news/2026/12/07/294596.htm'],
+  ['Forbes: Your bot messes up, your bank makes you pay', 'https://www.forbes.com/sites/murtuza-merchant/2026/12/10/ai-agent-payments-your-bot-messes-up-your-bank-makes-you-pay/'],
+  ['Ncontracts: December 2026 regulatory update', 'https://www.ncontracts.com/nsight-blog/december-reg-update'],
+  ['Banks and Bankers: Card networks solved fraud, not mistakes', 'https://banksandbankers.com/agentic-commerce-liability-gap-fraud-vs-agent-error/'],
+  ['Fintech Blueprint: AI agents didn’t get a Black Friday', 'https://linas.substack.com/p/ai-agents-black-friday-2026-agentic-commerce']
+];
+document.getElementById('sources').innerHTML = SOURCES.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('');
+}
+</script>
+</body>
+</html>
